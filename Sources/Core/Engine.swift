@@ -40,6 +40,7 @@ public final class Engine {
         case "lists close": try close(try need(q.text)); r.lists = listViews()
         case "lists rm": try removeList(try need(q.text)); r.lists = listViews()
         case "add": r.results = [try add(q)]
+        case "claim": r.results = [try claim(q)]
         case "edit": r.results = [try edit(q)]
         case "done": r.results = try targets(q).map { try complete($0, true, q) }
         case "undo": r.results = try targets(q).map { try complete($0, false, q) }
@@ -184,6 +185,34 @@ public final class Engine {
         if let i = try backend.items(in: [e.written.list]).first(where: { !known.contains($0.ref) && $0.title == e.written.title && $0.due == e.written.due }) {
             ledger.entries[n].written = i; ledger.entries[n].seen = i; ledger.entries[n].pending = false
         } else { ledger.entries.remove(at: n) }
+    }
+
+    /// Takes over what another program wrote in a list that is open to us. --title and --due say how that one wrote it:
+    /// if it reads otherwise by now, the user changed it, and it stays theirs. A second time changes nothing.
+    private func claim(_ q: Request) throws -> Reply.Result {
+        guard let key = q.key else { throw Fail(.usage, "--key") }
+        let title = try need(q.title), due = try q.due.map { try clock().parse($0) }
+        if let e = ledger.entries.first(where: { $0.key == key }) { return .init(outcome: "unchanged", reason: handsOff(e), id: e.id, reminder: view(e)) }
+        var found: Item?
+        if let id = q.ids.first {
+            guard id.hasPrefix("x:") else { throw Fail(.usage, id) }
+            let ref = String(id.dropFirst(2))
+            found = backend.item(ref: ref, external: ref).flatMap { ours($0.list) ? $0 : nil }
+        }
+        // Its name may have changed when it synced: then by what it says.
+        if found == nil { found = try backend.items(in: ledger.lists.map(\.id)).first { entry(for: $0) == nil && Engine.plain($0.title) == Engine.plain(title) && $0.due == due } }
+        guard let item = found else { throw Fail(.notFound, key) }
+        if let n = entry(for: item) {
+            guard ledger.entries[n].key == nil else { throw Fail(.usage, "--key " + key) }
+            ledger.entries[n].key = key
+            return .init(outcome: "claimed", reason: handsOff(ledger.entries[n]), id: ledger.entries[n].id, reminder: view(ledger.entries[n]))
+        }
+        var was = item
+        was.title = title; was.due = due; was.completed = false; was.completedAt = nil
+        let touched = Engine.plain(item.title) != Engine.plain(title) || item.due != due
+        let e = Entry(id: newID(), key: key, written: was, seen: item, touched: touched)
+        ledger.entries.append(e)
+        return .init(outcome: "claimed", reason: handsOff(e), id: e.id, reminder: view(e))
     }
 
     /// The same key once more: change it only if it is still as we wrote it.
@@ -340,7 +369,7 @@ public final class Engine {
     private func view(_ i: Item) -> ReminderView {
         let c = clock()
         return ReminderView(id: otherID(i), title: i.title, notes: i.notes.isEmpty ? nil : i.notes, due: i.due.map(c.text), overdue: !i.completed && (i.due.map(c.overdue) ?? false), list: title(of: i.list),
-                            completed: i.completed, priority: i.priority == 0 ? "none" : i.priority < 5 ? "high" : i.priority == 5 ? "medium" : "low", touched: false)
+                            completed: i.completed, completedAt: i.completed ? i.completedAt : nil, priority: i.priority == 0 ? "none" : i.priority < 5 ? "high" : i.priority == 5 ? "medium" : "low", touched: false)
     }
     private func view(_ e: Entry) -> ReminderView {
         var v = view(e.seen)
@@ -392,7 +421,7 @@ public final class Engine {
             // Moved to a list that is not open to us: follow whether it is done and when it is due, not what it says.
             if !ours(i.list) { i.title = e.seen.title; i.notes = e.seen.notes; i.priority = e.seen.priority; i.url = e.seen.url }
             let c = clock(); let was = e.seen; var changed = false
-            if was.completed != i.completed { note(e, i.completed ? "completed" : "reopened"); changed = true }
+            if was.completed != i.completed { note(e, i.completed ? "completed" : "reopened", completedAt: i.completed ? i.completedAt : nil); changed = true }
             // A repeating reminder moves its own date when it is ticked off.
             if was.due != i.due { note(e, "rescheduled", was.due.map(c.text), i.due.map(c.text)); changed = true }
             if Engine.plain(was.title) != Engine.plain(i.title) { note(e, "edited", was.title, i.title); changed = true }
@@ -412,8 +441,8 @@ public final class Engine {
         ledger.entries.removeAll { $0.deleted && $0.key == nil && $0.seen.ref.isEmpty }
     }
 
-    private func note(_ e: Entry, _ what: String, _ from: String? = nil, _ to: String? = nil) {
+    private func note(_ e: Entry, _ what: String, _ from: String? = nil, _ to: String? = nil, completedAt: Date? = nil) {
         ledger.seq += 1
-        ledger.changes.append(Change(seq: ledger.seq, at: clock().now, id: e.id, key: e.key, change: what, title: e.seen.title, from: from, to: to))
+        ledger.changes.append(Change(seq: ledger.seq, at: clock().now, id: e.id, key: e.key, change: what, title: e.seen.title, from: from, to: to, completedAt: completedAt))
     }
 }

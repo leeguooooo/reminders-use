@@ -52,6 +52,7 @@ public func parse(_ argv: [String]) throws -> (Request, Options) {
     let flags: [String: Set<String>] = [
         "lists": [], "add": ["--key", "--list", "--notes", "--due", "--priority"], "show": ["--key", "--list", "--done"],
         "edit": ["--key", "--list", "--title", "--notes", "--due", "--no-due", "--priority", "--if-untouched"],
+        "claim": ["--key", "--title", "--due"],
         "done": ["--key", "--if-untouched"], "undo": ["--key", "--if-untouched"], "rm": ["--key", "--if-untouched"], "restore": ["--key"], "trash": [],
         "search": ["--list", "--done"], "today": ["--list", "--done"], "overdue": ["--list"], "changes": ["--since", "--key-prefix"],
         "status": [], "authorize": [], "upgrade": ["--check"], "skill": [], "quit": [], "version": [], "help": [],
@@ -75,6 +76,9 @@ public func parse(_ argv: [String]) throws -> (Request, Options) {
     case "search":
         guard !rest.isEmpty else { throw Fail(.usage, "search") }
         q.text = rest.joined(separator: " ")
+    case "claim":
+        guard q.key != nil, q.title != nil, rest.count <= 1 else { throw Fail(.usage, "claim") }
+        q.ids = rest
     case "show", "edit", "done", "undo", "rm", "restore":
         if q.key != nil, let x = rest.first { throw Fail(.usage, x) }
         if c != "show", q.key == nil, rest.isEmpty { throw Fail(.usage, c) }

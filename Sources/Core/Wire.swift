@@ -29,6 +29,7 @@ public struct ReminderView: Codable, Equatable, Sendable {
     public var overdue: Bool
     public var list: String
     public var completed: Bool
+    public var completedAt: Date?
     public var priority: String
     /// The user changed it after we wrote it.
     public var touched: Bool
@@ -58,7 +59,7 @@ public struct Reply: Codable, Equatable, Sendable {
         public var message: String?
     }
     public struct Result: Codable, Equatable, Sendable {
-        /// created updated unchanged kept completed reopened edited trashed restored
+        /// created updated unchanged kept completed reopened edited trashed restored claimed
         public var outcome: String
         /// Why it was kept: user_changed user_completed user_deleted trashed
         public var reason: String?

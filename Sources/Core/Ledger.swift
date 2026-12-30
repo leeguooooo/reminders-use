@@ -25,6 +25,8 @@ public struct Change: Codable, Equatable, Sendable {
     public var title: String
     public var from: String?
     public var to: String?
+    /// When the user ticked it off, which may be long before this Mac heard of it.
+    public var completedAt: Date?
 }
 
 public struct OwnList: Codable, Equatable, Sendable {

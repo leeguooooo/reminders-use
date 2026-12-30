@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- `claim` takes over a reminder that another program wrote, in a list you opened. If you changed it since, it stays yours.
+- `changes` and `show` say when you ticked a reminder off (`completedAt`), not only when this Mac heard of it.
+
 ## 0.1.0
 
 - First version: `add`, `show`, `edit`, `done`, `undo`, `rm`, `restore`, `trash`, `search`, `today`, `overdue`, `changes`, `lists`, `status`, `authorize`.

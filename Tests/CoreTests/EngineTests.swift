@@ -157,6 +157,35 @@ final class EngineTests: XCTestCase {
         m.failCreate = true; XCTAssertEqual(code("add", "z", "--key", "z"), .system); m.failCreate = false
         XCTAssertEqual(try go("add", "z", "--key", "z").results?[0].outcome, "created")
     }
+    func testClaim() throws {
+        func put(_ t: String, _ d: String?, done: Date? = nil) throws -> Item {
+            var i = Item(); i.list = "L0"; i.title = t; i.due = d.map { .day($0) }; i.completed = done != nil; i.completedAt = done
+            return try m.create(i)
+        }
+        let a = try put("send slides", "2026-03-13"), b = try put("my own words", "2026-03-13"), c = try put("lost name", "2026-03-14"), d = try put("done one", nil, done: now)
+        XCTAssertEqual(code("claim", "x:" + a.ref, "--key", "p:a", "--title", "send slides", "--due", "2026-03-13"), .notFound, "the list is not open")
+        _ = try e.opened(try e.toOpen("Family").list)
+        let before = m.store
+        XCTAssertEqual(try go("claim", "x:" + a.ref, "--key", "p:a", "--title", "send slides", "--due", "2026-03-13").results?[0].outcome, "claimed")
+        XCTAssertEqual(try go("claim", "x:" + a.ref, "--key", "p:a", "--title", "send slides", "--due", "2026-03-13").results?[0].outcome, "unchanged")
+        XCTAssertEqual(code("claim", "x:" + a.ref, "--key", "p:z", "--title", "send slides"), .usage)
+        XCTAssertEqual(try go("claim", "x:" + b.ref, "--key", "p:b", "--title", "as written", "--due", "2026-03-13").results?[0].reason, "user_changed")
+        XCTAssertEqual(try go("claim", "x:gone", "--key", "p:c", "--title", "lost name", "--due", "2026-03-14").results?[0].reminder?.title, c.title)
+        XCTAssertEqual(try go("claim", "x:" + d.ref, "--key", "p:d", "--title", "done one").results?[0].reason, "user_completed")
+        XCTAssertEqual(m.store, before, "claiming writes nothing")
+        XCTAssertEqual(try go("changes").changes, [])
+        XCTAssertEqual(try go("add", "send slides", "--key", "p:a", "--due", "2026-03-16").results?[0].outcome, "updated")
+        XCTAssertEqual(try go("add", "x", "--key", "p:b").results?[0].outcome, "kept")
+        XCTAssertEqual(m.store.count, 4)
+    }
+    func testWhenItWasTickedOff() throws {
+        try go("add", "x", "--key", "k"); let ticked = now
+        user("k") { $0.completed = true; $0.completedAt = ticked }
+        now += 7200
+        let c = try go("changes").changes![0]
+        XCTAssertEqual(c.completedAt, ticked); XCTAssertEqual(c.at, now)
+        XCTAssertEqual(try go("show", "--key", "k").reminders?[0].completedAt, ticked)
+    }
     func testDamagedRecordStopsEverything() throws {
         try Data("{".utf8).write(to: file)
         XCTAssertThrowsError(try make()) { XCTAssertEqual(($0 as? Fail)?.code, .state) }
