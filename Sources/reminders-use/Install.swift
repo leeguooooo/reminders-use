@@ -15,11 +15,25 @@ enum Install {
 
     static func upgrade(app: URL, current: String, check: Bool, json: Bool) throws -> Int32 {
         let (code, page) = try run("/usr/bin/curl", ["-fsSL", "-m", "20", "-o", "/dev/null", "-w", "%{url_effective}", "https://github.com/leeguooooo/reminders-use/releases/latest"], quiet: true)
-        guard code == 0, let tag = page.split(separator: "/").last, tag.hasPrefix("v") else { throw Fail(.system, "github.com") }
+        guard code == 0, let tag = page.split(separator: "/").last, tag.hasPrefix("v") else {
+            FileHandle.standardError.write(Data("reminders-use: could not check github.com for a new version\n".utf8))
+            return 2
+        }
         let latest = String(tag.dropFirst()), newer = current.compare(latest, options: .numeric) == .orderedAscending
-        if json { print("{\"available\":\(newer),\"current\":\"\(current)\",\"latest\":\"\(latest)\",\"ok\":true}") } else { print(newer ? "\(current) -> \(latest)" : current) }
+        // Read by programs (the `use` manager of this family), so the same words in every language.
+        if json {
+            let skills = plugin ? "[{\"channel\":\"claude-plugin\",\"update\":\"claude \(pluginUpdate.joined(separator: " "))\"}]" : "[]"
+            print("{\"current\":\"\(current)\",\"latest\":\"\(latest)\",\"name\":\"reminders-use\",\"ok\":true,\"skills\":\(skills),\"update_available\":\(newer)}")
+        } else { print(newer ? "reminders-use \(current) -> \(latest)" : "reminders-use \(current) is up to date") }
         if check || !newer { return 0 }
-        return try run("/bin/sh", [app.path + "/Contents/Resources/install.sh"], quiet: json).0
+        let code2 = try run("/bin/sh", [app.path + "/Contents/Resources/install.sh"], quiet: json).0
+        if code2 == 0, plugin, (try? run("/usr/bin/env", ["claude"] + pluginUpdate, quiet: json).0) != 0, !json { print("claude " + pluginUpdate.joined(separator: " ")) }
+        return code2
+    }
+    private static let pluginUpdate = ["plugin", "update", "reminders-use@leeguooooo-plugins"]
+    /// Claude Code has the skill from the plugin already.
+    private static var plugin: Bool {
+        (try? String(contentsOfFile: NSHomeDirectory() + "/.claude/plugins/installed_plugins.json", encoding: .utf8))?.contains("\"reminders-use@") ?? false
     }
 
     /// Beside each agent that is on this Mac. A folder that is someone else's work stays as it is.
@@ -27,7 +41,7 @@ enum Install {
         let fm = FileManager.default, text = try Data(contentsOf: app.appendingPathComponent("Contents/Resources/SKILL.md"))
         for host in [".claude", ".codex"] {
             let home = NSHomeDirectory() + "/" + host, dir = home + "/skills/reminders-use"
-            guard fm.fileExists(atPath: home) else { continue }
+            guard fm.fileExists(atPath: home), !(host == ".claude" && plugin) else { continue }
             if (try? fm.destinationOfSymbolicLink(atPath: dir)) != nil { continue }
             if let have = try? fm.contentsOfDirectory(atPath: dir), !have.allSatisfy({ $0 == "SKILL.md" || $0 == ".DS_Store" }) { continue }
             try fm.createDirectory(atPath: dir, withIntermediateDirectories: true)

@@ -48,4 +48,5 @@ Exit codes: 1 system, 2 wrong command or date, 3 no access, 4 not found, 5 refus
 
 ## Upgrade
 
-`reminders-use upgrade` (`--check` only looks). Access is kept.
+`reminders-use upgrade` (`--check` only looks). Access is kept. As a Claude Code plugin:
+`claude plugin update reminders-use@leeguooooo-plugins`.
