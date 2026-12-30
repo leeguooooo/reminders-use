@@ -1,0 +1,4 @@
+.notes/
+.build/
+proto/build/
+.DS_Store
