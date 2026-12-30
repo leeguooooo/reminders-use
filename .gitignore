@@ -1,4 +1,5 @@
 .notes/
 .build/
 proto/build/
+dist/
 .DS_Store
