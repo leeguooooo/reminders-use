@@ -33,7 +33,7 @@ else
   sh -c "$build" > dist/bin/reminders-use
 fi
 chmod +x dist/bin/reminders-use
-lipo dist/bin/reminders-use -verify_arch arm64 x86_64
+for arch in arm64 x86_64; do lipo -archs dist/bin/reminders-use | grep -qw "$arch" || { echo "no $arch in the build" >&2; exit 1; }; done
 
 packaging/bundle.sh "$v" dist/bin/reminders-use
 app=dist/reminders-use.app
