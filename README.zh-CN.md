@@ -35,7 +35,7 @@ reminders-use authorize
 
 提醒事项的权限归 reminders-use，所以以你的身份运行的程序都能用它，范围是上面说的那些列表。它挡不住你 Mac 上的恶意软件。
 
-写过什么记在 `~/Library/Group Containers/6ZPXG4KVVS.com.leeguooooo.reminders-use/`。macOS 15 起，别的程序要读这个目录，系统会先问你；有完全磁盘访问权限的程序除外。内容不会发到任何地方，只有 `upgrade` 会连 GitHub。
+写过什么记在 `~/Library/Group Containers/6ZPXG4KVVS.com.leeguooooo.reminders-use/`。macOS 15 起，别的程序要进这个目录，系统会先问你。有完全磁盘访问权限的程序不受限：它能读这份记录，也能改它，给自己放行你的其它列表。内容不会发到任何地方，只有 `upgrade` 会连 GitHub。
 
 ## 给程序用
 

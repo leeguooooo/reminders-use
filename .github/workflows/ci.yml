@@ -3,11 +3,13 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   test:
-    # Pull requests from forks must not run on the build Mac.
-    runs-on: ${{ (vars.USE_HOSTED_RUNNERS == 'true' || github.repository_owner != 'leeguooooo' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'macos-26' || fromJSON('["self-hosted","build"]') }}
+    # GitHub's machines only: a pull request can change this file, too.
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - run: swift test
-      - run: sh -n install.sh packaging/bundle.sh scripts/release-notes.sh
+      - run: for f in install.sh packaging/bundle.sh scripts/*.sh; do sh -n "$f"; done

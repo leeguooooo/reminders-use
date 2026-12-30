@@ -35,7 +35,7 @@ Reminders sync through iCloud to your other devices and may show on a lock scree
 
 The Reminders grant belongs to reminders-use, so any program running as you can use it, within the lists above. It is no barrier against malware on your Mac.
 
-What it wrote is noted in `~/Library/Group Containers/6ZPXG4KVVS.com.leeguooooo.reminders-use/`. From macOS 15 on, the system asks you before another program reads that folder, unless the program has Full Disk Access. Nothing is sent anywhere; only `upgrade` contacts GitHub.
+What it wrote is noted in `~/Library/Group Containers/6ZPXG4KVVS.com.leeguooooo.reminders-use/`. From macOS 15 on, the system asks you before another program gets into that folder. A program with Full Disk Access is not held back: it can read the record, and change it to let itself into more of your lists. Nothing is sent anywhere; only `upgrade` contacts GitHub.
 
 ## For programs
 

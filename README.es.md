@@ -35,7 +35,7 @@ Los recordatorios se sincronizan por iCloud con tus otros dispositivos y pueden 
 
 El permiso pertenece a reminders-use, así que cualquier programa que se ejecute con tu usuario puede usarlo, dentro de las listas indicadas. No protege contra software malicioso en tu Mac.
 
-El registro de lo escrito está en `~/Library/Group Containers/6ZPXG4KVVS.com.leeguooooo.reminders-use/`. Desde macOS 15, el sistema te pregunta antes de que otro programa lea esa carpeta, salvo que tenga acceso total al disco. No se envía nada; solo `upgrade` se conecta a GitHub.
+El registro de lo escrito está en `~/Library/Group Containers/6ZPXG4KVVS.com.leeguooooo.reminders-use/`. Desde macOS 15, el sistema te pregunta antes de que otro programa entre en esa carpeta. Un programa con acceso total al disco no tiene ese límite: puede leer el registro y modificarlo para darse acceso a otras listas tuyas. No se envía nada; solo `upgrade` se conecta a GitHub.
 
 ## Para programas
 

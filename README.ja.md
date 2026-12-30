@@ -35,7 +35,7 @@ macOS 14 以降が必要です。確認画面は reminders-use の名前で一�
 
 権限は reminders-use のものなので、あなたのユーザーで動くプログラムなら、上記のリストの範囲で利用できます。Mac 上のマルウェアを防ぐものではありません。
 
-書き込みの記録は `~/Library/Group Containers/6ZPXG4KVVS.com.leeguooooo.reminders-use/` にあります。macOS 15 以降では、ほかのプログラムが読もうとするとシステムが確認します（フルディスクアクセスを持つものを除く）。外部には何も送りません。GitHub に接続するのは `upgrade` だけです。
+書き込みの記録は `~/Library/Group Containers/6ZPXG4KVVS.com.leeguooooo.reminders-use/` にあります。macOS 15 以降では、ほかのプログラムがこのフォルダに入ろうとするとシステムが確認します。フルディスクアクセスを持つプログラムは制限されません。記録を読むことも、書き換えてほかのリストへのアクセスを自分に許すこともできます。外部には何も送りません。GitHub に接続するのは `upgrade` だけです。
 
 ## プログラムから使う
 
