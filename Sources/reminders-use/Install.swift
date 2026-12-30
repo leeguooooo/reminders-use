@@ -1,4 +1,5 @@
 import Core
+import CryptoKit
 import Foundation
 
 /// What concerns the installation, and needs neither the app nor the network's word on anything but a version.
@@ -36,6 +37,7 @@ enum Install {
         (try? String(contentsOfFile: NSHomeDirectory() + "/.claude/plugins/installed_plugins.json", encoding: .utf8))?.contains("\"reminders-use@") ?? false
     }
 
+    private static let stamp = ".reminders-use-release"
     /// Beside each agent that is on this Mac. A folder that is someone else's work stays as it is.
     static func skill(app: URL) throws {
         let fm = FileManager.default, text = try Data(contentsOf: app.appendingPathComponent("Contents/Resources/SKILL.md"))
@@ -43,9 +45,12 @@ enum Install {
             let home = NSHomeDirectory() + "/" + host, dir = home + "/skills/reminders-use"
             guard fm.fileExists(atPath: home), !(host == ".claude" && plugin) else { continue }
             if (try? fm.destinationOfSymbolicLink(atPath: dir)) != nil { continue }
-            if let have = try? fm.contentsOfDirectory(atPath: dir), !have.allSatisfy({ $0 == "SKILL.md" || $0 == ".DS_Store" }) { continue }
+            if let have = try? fm.contentsOfDirectory(atPath: dir), !have.allSatisfy({ ["SKILL.md", ".DS_Store", stamp].contains($0) }) { continue }
             try fm.createDirectory(atPath: dir, withIntermediateDirectories: true)
             try text.write(to: URL(fileURLWithPath: dir + "/SKILL.md"), options: .atomic)
+            // Tells the `use` manager that this copy is the installer's, not the user's own work.
+            let sum = SHA256.hash(data: text).map { String(format: "%02x", $0) }.joined()
+            try Data("skill_sha256=\(sum)\n".utf8).write(to: URL(fileURLWithPath: dir + "/" + stamp), options: .atomic)
             print(dir)
         }
     }

@@ -24,6 +24,7 @@ reminders-use search venue
 reminders-use edit <id> --due +3d        # --title --notes --no-due --priority --list
 reminders-use done <id>                  # undo <id>
 reminders-use rm <id>                    # restorable for 30 days: trash, restore <id>
+reminders-use claim --key <key> --title "<title>" --due <date>   # take over one another program wrote
 reminders-use changes --since <cursor>   # completed, reopened, rescheduled, edited, moved, deleted
 ```
 
