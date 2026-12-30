@@ -91,6 +91,8 @@ public enum Words {
             row("trash", ["what can be restored", "能还原的", "復元できるもの", "lo que se puede recuperar"]),
             row("search WORDS | today | overdue", ["[--list --done]", "[--list --done]", "[--list --done]", "[--list --done]"]),
             row("changes [--since N]", ["what you ticked off, moved or deleted [--key-prefix]", "你勾掉、改期、删掉了哪些 [--key-prefix]", "完了・変更・削除されたもの [--key-prefix]", "lo que has completado, cambiado o eliminado [--key-prefix]"]),
+            row("upgrade [--check]", ["install the newest version", "升级到最新版", "最新版に更新", "instalar la última versión"]),
+            row("skill install", ["the instructions for AI agents", "安装给 AI 用的说明", "AI エージェント用の説明を入れる", "instrucciones para agentes de IA"]),
             "",
             row("--json", ["machine-readable output, for every command", "输出 JSON，所有命令都能用", "JSON で出力（全コマンド）", "salida JSON, en todas las órdenes"]),
             row("--key K", ["name of the source: the same key never adds twice", "来源编号：同一个编号不会重复建", "元の識別子：同じ値で二重に追加しません", "identificador de origen: nunca se añade dos veces"]),

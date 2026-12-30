@@ -60,6 +60,8 @@ do {
     let l = Lang.pick(o.lang ?? env["REMINDERS_USE_LANG"], Locale.preferredLanguages)
     if o.help { print(Words.help(l)); exit(0) }
     if q.command == "version" { print(o.json ? "{\"ok\":true,\"version\":\"\(version)\"}" : version); exit(0) }
+    if q.command == "upgrade" { exit(try Install.upgrade(app: app, current: version, check: q.text == "check", json: o.json)) }
+    if q.command == "skill" { try Install.skill(app: app); exit(0) }
     if q.notes == "-" { q.notes = String(decoding: FileHandle.standardInput.readDataToEndOfFile(), as: UTF8.self) }
     reply = try ask(q)
 } catch { reply = Reply(error as? Fail ?? Fail(.system, error.localizedDescription)) }

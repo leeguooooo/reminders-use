@@ -38,6 +38,7 @@ public func parse(_ argv: [String]) throws -> (Request, Options) {
         case "--priority": q.priority = try value(w)
         case "--done": q.includeDone = true
         case "--if-untouched": q.ifUntouched = true
+        case "--check": break
         case "--since":
             guard let n = Int(try value(w)), n >= 0 else { throw Fail(.usage, w) }
             q.since = n
@@ -53,7 +54,7 @@ public func parse(_ argv: [String]) throws -> (Request, Options) {
         "edit": ["--key", "--list", "--title", "--notes", "--due", "--no-due", "--priority", "--if-untouched"],
         "done": ["--key", "--if-untouched"], "undo": ["--key", "--if-untouched"], "rm": ["--key", "--if-untouched"], "restore": ["--key"], "trash": [],
         "search": ["--list", "--done"], "today": ["--list", "--done"], "overdue": ["--list"], "changes": ["--since", "--key-prefix"],
-        "status": [], "authorize": [], "quit": [], "version": [], "help": [],
+        "status": [], "authorize": [], "upgrade": ["--check"], "skill": [], "quit": [], "version": [], "help": [],
     ]
     guard let known = flags[c] else { throw Fail(.usage, c) }
     if let bad = used.subtracting(known).subtracting(["--json", "--lang", "--version", "-V"]).sorted().first { throw Fail(.usage, bad) }
@@ -64,6 +65,10 @@ public func parse(_ argv: [String]) throws -> (Request, Options) {
             guard ["create", "open", "close", "rm"].contains(sub), rest.count == 2 else { throw Fail(.usage, "lists " + sub) }
             q.command = "lists " + sub; q.text = rest[1]
         }
+    case "skill": guard rest == ["install"] else { throw Fail(.usage, "skill") }
+    case "upgrade":
+        if let x = rest.first { throw Fail(.usage, x) }
+        q.text = used.contains("--check") ? "check" : nil
     case "add":
         guard rest.count == 1 else { throw Fail(.usage, rest.isEmpty ? "add" : rest[1]) }
         q.text = rest[0]

@@ -1,0 +1,13 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    # Pull requests from forks must not run on the build Mac.
+    runs-on: ${{ (vars.USE_HOSTED_RUNNERS == 'true' || github.repository_owner != 'leeguooooo' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'macos-26' || fromJSON('["self-hosted","build"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - run: sh -n install.sh packaging/bundle.sh scripts/release-notes.sh
